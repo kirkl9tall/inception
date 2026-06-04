@@ -1,10 +1,12 @@
 FROM debian:bullseye
 
-RUN apt update && apt install -y mariadb-server
+RUN apt-get update && apt-get install -y mariadb-server
 
-RUN mkdir -p /run/mysqld && chown -R mysql:mysql /run/mysqld
+COPY conf/my.cnf /etc/mysql/mariadb.conf.d/my.cnf
+COPY tools/init.sh /init.sh
 
-COPY init.sh /init.sh
 RUN chmod +x /init.sh
 
-CMD ["/init.sh"]
+EXPOSE 3306
+
+ENTRYPOINT ["sh","init.sh"]
