@@ -1,22 +1,19 @@
 FROM debian:bullseye
 
-RUN apt update && apt install -y \
-    php \
+RUN apt-get update && apt-get install -y \
     php-fpm \
     php-mysql \
     wget \
-    tar
-    
-# Download WordPress
-RUN mkdir -p /run/php
+    mariadb-client \
+    && wget https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar \
+    && chmod +x  wp-cli.phar \
+    && mv wp-cli.phar /usr/local/bin/wp
 
-# Create web root
-RUN mkdir -p /var/www/html
+COPY conf/www.conf /etc/php/7.4/fpm/pool.d/www.conf
+COPY tools/init.sh /init.sh
 
-# Download WordPress
-RUN wget https://wordpress.org/latest.tar.gz && \
-    tar -xvf latest.tar.gz && \
-    mv wordpress /var/www/html && \
-    rm latest.tar.gz
+RUN chmod +x /init.sh
 
-CMD ["php-fpm7.4", "-F"]
+EXPOSE 9000
+
+ENTRYPOINT ["sh","/init.sh"]
