@@ -40,4 +40,5 @@ wp user create \
     --role=author \
     --allow-root
 fi
+mkdir -p /run/php
 exec php-fpm7.4 -F

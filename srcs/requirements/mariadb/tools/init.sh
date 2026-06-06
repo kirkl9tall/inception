@@ -1,15 +1,34 @@
-#! /bin/bash
+#!/bin/bash
+
 MYSQL_ROOT_PASSWORD=$(cat /run/secrets/db_root_password)
 MYSQL_PASSWORD=$(cat /run/secrets/db_password)
+
+mkdir -p /run/mysqld
+chown mysql:mysql /run/mysqld
+
+if [ ! -d "/var/lib/mysql/mysql" ]; then
+    mysql_install_db --user=mysql --datadir=/var/lib/mysql
+fi
+
+chown -R mysql:mysql /var/lib/mysql
+
 mysqld_safe --skip-networking &
 
-mysql -u  root  << EOF
+while ! mysqladmin ping --silent; do
+    sleep 1
+done
+
+mysql -u root << EOF
 CREATE DATABASE IF NOT EXISTS $MYSQL_DATABASE;
-CREATE USER IF NOT EXISTS '$MYSQL_USER'@'%' IDENTIFIED BY '$MYSQLPASSWORD';
+CREATE USER IF NOT EXISTS '$MYSQL_USER'@'%' IDENTIFIED BY '$MYSQL_PASSWORD';
 GRANT ALL PRIVILEGES ON $MYSQL_DATABASE.* TO '$MYSQL_USER'@'%';
 ALTER USER 'root'@'localhost' IDENTIFIED BY '$MYSQL_ROOT_PASSWORD';
-FLUSH PREVILEGES;
+FLUSH PRIVILEGES;
 EOF
-mysqladmin -u  root -p$MYSQL_ROOT_PASSWORD shutdown
+
+mysqladmin -u root -p$MYSQL_ROOT_PASSWORD shutdown
+
+mkdir -p /run/mysqld
+chown mysql:mysql /run/mysqld
 
 exec mysqld
