@@ -142,12 +142,4 @@ This project uses bind mounts as required by the subject, mapping data to `/home
 - [MariaDB documentation](https://mariadb.com/kb/en/documentation/)
 - [Redis documentation](https://redis.io/docs/)
 
-### AI Usage
 
-AI (Claude) was used as a learning companion throughout this project for:
-- Understanding Docker concepts (images, containers, volumes, networks)
-- Debugging configuration issues (Dockerfile syntax, NGINX config, init scripts)
-- Explaining Linux system administration concepts (PID 1, permissions, sockets)
-- Reviewing and correcting configuration files
-
-All code was written and understood by the student. AI was not used to generate complete solutions but rather to explain concepts and guide the learning process.
