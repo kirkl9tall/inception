@@ -1,0 +1,12 @@
+FROM debian:bullseye
+
+RUN apt-get update && apt-get install -y vsftpd
+
+
+COPY ./tools/init.sh /
+COPY ./conf/vsftpd.conf /etc/vsftpd.conf
+
+RUN chmod +x /init.sh
+EXPOSE 20 21
+
+ENTRYPOINT ["sh","/init.sh"] 

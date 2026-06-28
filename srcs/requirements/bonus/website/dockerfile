@@ -1,0 +1,10 @@
+FROM debian:bullseye
+
+RUN apt-get update && apt-get install -y nginx
+
+COPY conf/nginx.conf /etc/nginx/conf.d/default.conf
+COPY tools/ /var/www/html/website/
+
+EXPOSE 8443
+
+ENTRYPOINT ["nginx", "-g", "daemon off;"]
